@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Autonomous SLAM Rover · Ankush Chanda</title>
+  <meta name="description" content="An ESP32 rover running LiDAR SLAM and Nav2 navigation through a micro-ROS bridge to ROS 2.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="../index.html">Ankush Chanda</a>
+      <nav class="nav" aria-label="Main">
+        <a href="../index.html" aria-current="page">Projects</a>
+        <a href="../resume.pdf">Resume</a>
+        <a href="../about.html">About</a>
+        <a href="mailto:ankush.chanda@stonybrook.edu">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <a class="back" href="../index.html">← All projects</a>
+
+    <section class="project-head">
+      <div class="card-cat">Personal project · 2026</div>
+      <h1>Autonomous SLAM Rover</h1>
+      <p class="lede">A differential-drive rover that maps a room in real time with 2D LiDAR SLAM and drives to goals with Nav2. It runs on an ESP32 with no operating system, bridged to a ROS 2 host over WiFi with micro-ROS.</p>
+      <div class="tags">
+        <span>ESP32</span><span>micro-ROS</span><span>ROS 2 Kilted</span><span>SLAM Toolbox</span><span>Nav2 / MPPI</span><span>robot_localization</span><span>C++</span><span>Python</span><span>Onshape</span>
+      </div>
+      <div class="links">
+        <a class="button" href="https://github.com/AnkhC1/rover-project">Code on GitHub</a>
+        <a class="button" href="https://github.com/AnkhC1/rover-project/blob/nav2-integration/docs/postmortem.pdf">Full postmortem (PDF)</a>
+        <a class="button" href="https://cad.onshape.com/documents/83125d1df7da4e076211cfb5/w/6ad0806186d95563e5e967b6/e/4eaaa43f1ce4cf23ad352b7c">Chassis CAD (Onshape)</a>
+      </div>
+    </section>
+
+    <figure class="media">
+      <video controls muted playsinline preload="metadata" poster="../assets/rover/nav2-goal-demo-poster.jpg">
+        <source src="../assets/rover/nav2-goal-demo.mp4" type="video/mp4">
+        Your browser can't play this video. <a href="../assets/rover/nav2-goal-demo.mp4">Download it</a>.
+      </video>
+      <figcaption>Unobstructed goal: I set a Nav2 goal in RViz and the rover plans and drives to the goal area while SLAM runs live. Final heading at the goal was still being debugged. (Middle section at 2.5× speed.)</figcaption>
+    </figure>
+
+    <div class="pair">
+      <figure>
+        <img class="contain" src="../assets/rover/chassis-cad.jpg" alt="CAD render of the rover chassis built from SnappyXO plates and beams">
+        <figcaption>Chassis CAD, designed around the SnappyXO modular kit.</figcaption>
+      </figure>
+      <figure>
+        <img src="../assets/rover/rover-photo.jpg" alt="The assembled rover with RPLidar C1, ESP32 and servo wiring on carpet">
+        <figcaption>The built rover: RPLidar C1, ESP32, and two STS3215 servos.</figcaption>
+      </figure>
+    </div>
+
+    <article class="prose">
+      <h2>Why an ESP32</h2>
+      <p>A Raspberry Pi would have avoided most of the hard problems in this project. I chose an ESP32 deliberately: no OS, WiFi-only, and limited compute. Getting a full ROS 2 navigation stack to work through it forced me to deal with clock synchronization, wireless message loss, and firmware-level motor control that a more capable board would have hidden.</p>
+      <p>The chassis was designed to mate with <a href="https://snappyxo.com/">SnappyXO</a>, a modular kit of laser-cut Delrin beams and plates developed at Stony Brook to teach the engineering design process, so the structure is built from kit parts rather than one-off custom pieces.</p>
+
+      <h2>System architecture</h2>
+      <div class="arch">
+        <div class="arch-box">
+          <h4>ESP32 firmware (C++, no OS)</h4>
+          <ul>
+            <li>RPLidar C1 over UART at 460800 baud, published as <code>LaserScan</code> at 5 Hz</li>
+            <li>STS3215 servo bus (half-duplex UART, 1 Mbaud) for drive and wheel position</li>
+            <li>Wheel odometry at 10 Hz</li>
+            <li>Host clock re-sync over micro-ROS</li>
+          </ul>
+        </div>
+        <div class="arch-box">
+          <h4>ROS 2 Kilted host (laptop)</h4>
+          <ul>
+            <li>micro-ROS agent (WiFi/UDP bridge)</li>
+            <li><code>robot_localization</code> EKF at ~13.5 Hz</li>
+            <li>SLAM Toolbox (async) for the map</li>
+            <li>Nav2: MPPI controller, NavFn planner, costmaps</li>
+          </ul>
+        </div>
+      </div>
+      <p class="arch-link">Scans and odometry flow to the host; velocity commands (<code>cmd_vel</code>) flow back to the servos.</p>
+
+      <h2>Results</h2>
+      <dl class="status">
+        <div><dt>SLAM mapping</dt><dd>Stable. <code>/scan</code> and <code>/odom</code> both publish at 10 Hz (σ ≈ 0.05 Hz) and produce coherent occupancy grids.</dd></div>
+        <div><dt>Odometry / EKF</dt><dd>Calibrated empirically, fused with <code>robot_localization</code>, stable under teleop.</dd></div>
+        <div><dt>Navigation</dt><dd>Partially working. With live SLAM, the rover reaches the area of unobstructed goals, but its final heading is off. Goals that need a path around an obstacle fail.</dd></div>
+      </dl>
+    </article>
+
+    <div class="pair">
+      <figure>
+        <img src="../assets/rover/slam-map-early.jpg" alt="Occupancy grid map of a room early in the mapping run, shown in RViz">
+        <figcaption>Map partway through a run.</figcaption>
+      </figure>
+      <figure>
+        <img src="../assets/rover/slam-map-final.jpg" alt="Larger occupancy grid map later in the same run, shown in RViz">
+        <figcaption>The same map later, after the rover had driven further.</figcaption>
+      </figure>
+    </div>
+
+    <article class="prose">
+      <h3>Where navigation fails</h3>
+      <p>When a goal requires routing around an obstacle, dropped scans and a timestamp mismatch break the rover's costmap updates mid-maneuver (<a href="https://youtube.com/shorts/VPZTrOBSdS8">failure video</a>). Every navigation test so far ran at the same time as live SLAM, which loads the ESP32 and worsens clock drift. That mixes two failure sources, mapping/localization error and navigation-stack timing, so the next step is to separate them: build a map first, then localize and navigate against the saved map.</p>
+
+      <h2>Engineering challenges</h2>
+      <p>Four problems that represent most of the debugging. The <a href="https://github.com/AnkhC1/rover-project/blob/nav2-integration/docs/postmortem.pdf">postmortem</a> logs 15+ more.</p>
+
+      <h3>1. Controller loop silently running at 2 Hz instead of 10 Hz</h3>
+      <p>Navigation was sluggish and overshot turns. I traced the <code>cmd_vel</code> chain hop by hop with <code>ros2 topic hz</code> and found messages disappearing between two nodes. ROS 2 Kilted defaults Nav2's <code>behavior_server</code> to <code>TwistStamped</code>, while my firmware subscribed to plain <code>Twist</code>. ROS 2 drops mismatched types without any error. Setting <code>enable_stamped_cmd_vel: false</code> on every velocity publisher fixed it.</p>
+
+      <h3>2. Asymmetric wheel speeds from a firmware bug</h3>
+      <p>The rover drifted on straight commands. Commanding raw wheel speeds directly showed the asymmetry lived in the motor driver layer, not the kinematics. The servo library's <code>WriteSpe()</code> expects a signed 16-bit speed, and my earlier code was setting the sign bit by hand, which corrupted commands. Passing proper signed integers fixed it.</p>
+
+      <h3>3. Clock drift between ESP32 and host (up to 592 ms)</h3>
+      <p>Without an OS or NTP, the ESP32's clock drifts against the host's, which caused intermittent TF extrapolation errors and Nav2's "unable to transform goal" failures, especially while rotating in place. I raised <code>transform_tolerance</code> to 1.0 s on every Nav2 component and every costmap (each does its own TF lookups) and re-synced the ESP32 clock more often. Both were needed: tolerance absorbs short-term drift, and frequent sync stops it from building up.</p>
+
+      <h3>4. Effective track width ≠ measured track width</h3>
+      <p>Heading from odometry was consistently wrong. I commanded a 1080° spin in place and measured the actual angle, which separates kinematic error from start/stop lag better than a single rotation. Wheel slip on a hard floor makes the effective track width larger than the measured one, so I scaled it from 0.180 m to 0.1875 m and confirmed with a re-test.</p>
+
+      <h2>Hardware</h2>
+      <table class="table">
+        <tr><th>Compute</th><td>ESP32 (NodeMCU form factor)</td></tr>
+        <tr><th>LiDAR</th><td>RPLidar C1, 360°, up to 12 m</td></tr>
+        <tr><th>Drive</th><td>2× Feetech STS3215 serial bus servos, differential drive</td></tr>
+        <tr><th>Power</th><td>5 V / 3 A bank for logic and LiDAR; 2S 18650 (7.4 V) pack for the servo bus</td></tr>
+        <tr><th>Structure</th><td>SnappyXO Delrin plates and beams</td></tr>
+      </table>
+
+      <h2>What I'd do next</h2>
+      <ul>
+        <li>Navigate against a completed, saved map instead of live SLAM, to separate localization drift from navigation timing.</li>
+        <li>Move to a Raspberry Pi 4 to remove the WiFi and clock-drift problems and free compute for running SLAM and Nav2 together.</li>
+        <li>Fuse an IMU into the EKF to cut rotational odometry error from wheel slip.</li>
+        <li>Use quadrature encoders instead of polling servo absolute position.</li>
+      </ul>
+    </article>
+
+    <p style="padding: 24px 0 72px"><a href="../index.html">← Back to all projects</a></p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <a href="mailto:ankush.chanda@stonybrook.edu">ankush.chanda@stonybrook.edu</a>
+      <a href="#" data-todo="linkedin-url">LinkedIn</a>
+      <a href="https://github.com/AnkhC1">GitHub</a>
+    </div>
+  </footer>
+</body>
+</html>

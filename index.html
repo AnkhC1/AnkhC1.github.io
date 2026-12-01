@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ankush Chanda · Mechanical Engineering Portfolio</title>
+  <meta name="description" content="Projects by Ankush Chanda, mechanical engineering student at Stony Brook University: mechanism design, embedded firmware, and ROS 2 robotics.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="index.html">Ankush Chanda</a>
+      <nav class="nav" aria-label="Main">
+        <a href="index.html" aria-current="page">Projects</a>
+        <a href="resume.pdf">Resume</a>
+        <a href="about.html">About</a>
+        <a href="mailto:ankush.chanda@stonybrook.edu">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <h1>I design mechanisms and build robots.</h1>
+      <p>Mechanical engineering senior at Stony Brook University (May 2027). CAD and mechanism design, embedded firmware, and ROS 2.</p>
+    </section>
+
+    <div class="filters" role="group" aria-label="Filter projects">
+      <button type="button" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" data-filter="senior-design" aria-pressed="false">Senior Design</button>
+      <button type="button" data-filter="personal" aria-pressed="false">Personal</button>
+      <button type="button" data-filter="coursework" aria-pressed="false">Coursework</button>
+    </div>
+
+    <!-- To add a project: copy a card, set data-category to one of the filter values,
+         and point href at its page in /projects. -->
+    <div class="grid">
+      <a class="card" href="projects/rover.html" data-category="personal">
+        <img src="assets/rover/chassis-cad.jpg" alt="CAD render of the SLAM rover chassis with LiDAR mount and differential drive wheels" loading="lazy">
+        <div>
+          <div class="card-cat">Personal</div>
+          <div class="card-title">Autonomous SLAM Rover</div>
+          <div class="card-blurb">ESP32 bridged to ROS 2 over micro-ROS: real-time LiDAR SLAM and Nav2/MPPI navigation on a microcontroller.</div>
+        </div>
+      </a>
+    </div>
+    <p class="empty" hidden>More projects in this category coming soon.</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <a href="mailto:ankush.chanda@stonybrook.edu">ankush.chanda@stonybrook.edu</a>
+      <a href="#" data-todo="linkedin-url">LinkedIn</a>
+      <a href="https://github.com/AnkhC1">GitHub</a>
+    </div>
+  </footer>
+
+  <script src="js/filter.js"></script>
+</body>
+</html>
