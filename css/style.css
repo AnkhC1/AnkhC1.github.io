@@ -150,3 +150,54 @@ figcaption { font-size: 14px; color: var(--faint); margin-top: 10px; }
   .intro h1, .project-head h1 { font-size: 34px; }
   .status div { grid-template-columns: 1fr; gap: 4px; }
 }
+
+/* ---------- Case-study components (wrist page) ---------- */
+.stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 1px; background: var(--line); border: 1px solid var(--line);
+  border-radius: 10px; overflow: hidden; margin: 0 0 56px;
+}
+.stat { background: #fff; padding: 20px 22px; }
+.stat-num { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+.stat-num small { font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+.stat-label { font-size: 14px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+
+.role { border-left: 3px solid var(--accent); background: #f8fafc; padding: 14px 18px; border-radius: 0 8px 8px 0; font-size: 15.5px; margin: 0 0 8px; }
+
+.slot {
+  width: 100%; aspect-ratio: 16 / 9; border: 1px dashed #9ca3af; border-radius: 10px;
+  background: var(--tile); display: flex; align-items: center; justify-content: center;
+  text-align: center; padding: 24px; color: var(--faint); font-size: 14px;
+}
+.slot.square { aspect-ratio: 4 / 3; }
+
+.fig { margin: 24px 0 8px; }
+.fig svg { width: 100%; height: auto; display: block; }
+.fig-wide { margin: 0 0 56px; }
+.fig-wide svg { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+
+.decision { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 36px; }
+.decision h3 { font-size: 20px; margin: 16px 0 10px; }
+.decision .num { color: var(--accent); margin-right: 6px; }
+.dl { display: grid; grid-template-columns: 110px 1fr; gap: 6px 16px; margin: 0; }
+.dl dt { font-weight: 600; font-size: 15px; padding-top: 2px; }
+.dl dd { margin: 0; font-size: 16px; color: #1f2937; }
+
+.timeline { list-style: none; padding: 0; margin: 16px 0; border-left: 2px solid var(--line); }
+.timeline li { position: relative; padding: 0 0 22px 22px; }
+.timeline li::before { content: ""; position: absolute; left: -7px; top: 7px; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid var(--accent); }
+.timeline li.done::before { background: var(--accent); }
+.timeline .when { font-size: 13px; font-weight: 600; color: var(--accent); }
+.timeline .what { font-weight: 600; }
+.timeline p { margin: 2px 0 0; font-size: 15px; color: var(--muted); }
+
+.wide-table { overflow-x: auto; }
+.table td.ok { white-space: nowrap; }
+
+@media (max-width: 640px) {
+  .dl { grid-template-columns: 1fr; }
+  .dl dt { padding-top: 10px; }
+}
+/* Keep diagram text legible on phones: scroll sideways instead of shrinking */
+.fig, .fig-wide { overflow-x: auto; }
+@media (max-width: 640px) { .fig svg, .fig-wide svg { min-width: 620px; } }
