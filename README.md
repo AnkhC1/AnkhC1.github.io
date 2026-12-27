@@ -16,3 +16,7 @@ Plain HTML/CSS with no build step; GitHub Pages serves the files as they are.
 2. Copy `projects/rover.html` to `projects/<project>.html` and edit it.
 3. Copy a card in `index.html`'s `.grid`, set `href`, image, text and `data-category`
    (`senior-design`, `personal` or `coursework`).
+
+## Changing the styles
+Browsers keep an old copy of `css/style.css`. After editing it, raise the number in
+`css/style.css?v=3` on every page so visitors get the new version.
