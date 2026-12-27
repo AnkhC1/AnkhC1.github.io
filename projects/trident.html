@@ -43,6 +43,7 @@
       </div>
       <div class="links">
         <a class="button" href="https://github.com/AnkhC1/trident-auv-sim">Code on GitHub</a>
+        <a class="button" href="../assets/trident/trident-report.pdf">Full report (PDF)</a>
       </div>
     </section>
 
@@ -130,7 +131,7 @@
       <p class="fine">The energy rule's 0 at slow speed comes from a spending limit in my setup, explained below. Without that limit it scores 22 on these same seabeds.</p>
       <ul>
         <li><strong>Deciding during the survey beats waiting until the end.</strong> At the faster inspection speed the planner succeeded in 38 missions, against 4 for surveying first.</li>
-        <li><strong>The biggest gap was a flaw in my comparison.</strong> At slow speed the energy rule never succeeded, and I first concluded that time mattered more than energy. A later check found that the energy rule could spend only 60 kJ on each contact, a limit the time rule didn't have. Giving it a ten-hour mission still scored 0. One set of 400 missions was too few to compare such low success rates, so I reran both rules on 30 sets without the limit. The energy rule won every time, with 469 successes in 12,000 missions against 200 for the time rule. It also brought back more wrong objects, 22 against 10.</li>
+        <li><strong>The biggest gap was a flaw in my comparison.</strong> At slow speed the energy rule never succeeded, and I first concluded that time mattered more than energy. A later check found that the energy rule could spend only 60 kJ on each contact, a limit the time rule didn't have. Giving it a ten-hour mission still scored 0. One set of 400 missions was too few to compare such low success rates, so I reran both rules on 30 sets without the limit. The energy rule won every time, with 469 successes in 12,000 missions against 200 for the time rule. It also brought back more wrong objects, 22 against 10. Appendix D of the <a href="../assets/trident/trident-report.pdf#page=10">corrected report</a> has the details.</li>
         <li><strong>Choosing the sensor mattered less than I expected.</strong> A fixed sensor order with the same time rule did about as well.</li>
         <li><strong>Being less strict finds more, but makes more mistakes.</strong> Requiring 80% confidence instead of 90% doubled the energy rule's successes at the faster speed, from 39 to 76. Wrong objects brought back rose from 3 to 16.</li>
         <li><strong>The problem is still hard.</strong> At 90% confidence, even the best strategies succeeded in only about 10% of missions. The network missed the target in about 30% of them before the planner had any say. On a cluttered seabed, even at the faster speed, the time rule managed only 7 successes in 400 and the energy rule 12.</li>
