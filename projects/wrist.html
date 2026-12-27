@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/style.css?v=3">
 </head>
 <body>
   <header class="site-header">
@@ -55,12 +55,32 @@
       </figure>
     </div>
 
-    <div class="stats">
-      <div class="stat"><div class="stat-num">±60° / ±30°</div><div class="stat-label">Pitch and yaw range, with no singularities</div></div>
-      <div class="stat"><div class="stat-num">0.79 <small>vs 0.54</small></div><div class="stat-label">Minimum transmission index, my linkage vs. a published layout</div></div>
-      <div class="stat"><div class="stat-num">14 <small>vs 19 arcmin</small></div><div class="stat-label">Predicted lost motion, strut vs. bevel (limit 15)</div></div>
-      <div class="stat"><div class="stat-num">0.045 <small>vs 0.10 mm</small></div><div class="stat-label">Alignment error each can tolerate, strut vs. bevel</div></div>
-    </div>
+    <section class="glance" aria-labelledby="glance-h">
+      <h2 id="glance-h">At a glance</h2>
+      <p>I'm comparing two designs: a <strong>strut wrist</strong> built on my linkage, and a <strong>bevel wrist</strong> that uses gears instead. All figures are calculated, not yet measured.</p>
+      <div class="glance-grid">
+        <div class="g-card">
+          <h3>Range of motion</h3>
+          <p class="g-big">±60° pitch<br>±30° yaw</p>
+          <p class="g-note">Same target for both designs. My linkage has no singular positions in this range.</p>
+        </div>
+        <div class="g-card">
+          <h3>How well the linkage transfers motion</h3>
+          <p class="g-big">0.79 out of 1</p>
+          <p class="g-note">Transmission index at the worst position: 1 is ideal, and near 0 the linkage locks up.</p>
+        </div>
+        <div class="g-card">
+          <h3>Looseness at the hand</h3>
+          <ul class="g-list"><li><span>Strut: </span><strong>14 arcmin</strong></li><li><span>Bevel: </span><strong>19 arcmin</strong></li></ul>
+          <p class="g-note">Lower is better. The limit is 15 arcmin.</p>
+        </div>
+        <div class="g-card">
+          <h3>Alignment error it can tolerate</h3>
+          <ul class="g-list"><li><span>Strut: </span><strong>0.045 mm</strong></li><li><span>Bevel: </span><strong>0.10 mm</strong></li></ul>
+          <p class="g-note">Higher is better: looser tolerances are easier to machine.</p>
+        </div>
+      </div>
+    </section>
 
     <article class="prose">
       <h2>The problem</h2>
@@ -86,52 +106,41 @@
       <h2>Designing the linkage</h2>
       <p>The first three decisions set the geometry. The printed prototype shows this geometry on its own, without the U-joint.</p>
       <section class="decision">
-        <h3><span class="num">1</span>A spherical five-bar on a U-joint</h3>
+        <h3><span class="num">1.</span> A spherical five-bar on a U-joint</h3>
         <dl class="dl">
-          <dt>Chose</dt><dd>A 2-RRR spherical five-bar driven by two motors fixed in the forearm, with the hand hung on a universal joint whose axes meet at the wrist center.</dd>
-          <dt>Over</dt><dd>A serial gimbal (motors ride on the moving stages), gear differentials, and a published 90°/90° parallel wrist.</dd>
-          <dt>Why</dt><dd>It delivers the sponsor's common center by construction rather than by tolerance, and it keeps both actuators off the moving hand.</dd>
+          <dt><strong>Chose:</strong></dt> <dd>A 2-RRR spherical five-bar driven by two motors fixed in the forearm, with the hand hung on a universal joint whose axes meet at the wrist center.</dd>
+          <dt><strong>Over:</strong></dt> <dd>A serial gimbal (motors ride on the moving stages), gear differentials, and the same linkage with all 90° links.</dd>
+          <dt><strong>Why:</strong></dt> <dd>It delivers the sponsor's common center by construction rather than by tolerance, and it keeps both actuators off the moving hand.</dd>
+          <dt><strong>Prior work:</strong></dt> <dd>The basic layout is not new. <a href="https://www.fujipress.jp/?p=8947">Ueda et al. (2013)</a> built a heavy-duty wrist with a two-motor spherical linkage around a central U-joint. I sized the link arcs for this project's range.</dd>
         </dl>
       </section>
       <section class="decision">
-        <h3><span class="num">2</span>Link geometry chosen by transmission quality</h3>
+        <h3><span class="num">2.</span> Link geometry chosen by transmission quality</h3>
         <dl class="dl">
-          <dt>Method</dt><dd>I synthesized seven candidate geometries in Python and ranked them on minimum transmission index (how well input torque turns into output motion), Jacobian condition number, worst-case actuator torque and speed, travel, and clearance.</dd>
-          <dt>Result</dt><dd>55°/90° link arcs won clearly over the published 90°/90° layout. The sponsor approved it on Oct 27.</dd>
+          <dt><strong>Method:</strong></dt> <dd>I compared six linkage configurations in a <a href="https://claude.ai/artifact/5YxxveY3qDyVE41m5Ey9x6">kinematics bench</a> built with Claude. Each was scored at its worst position on transmission index (how well motor torque becomes hand motion), condition number (how evenly it responds in every direction) and motor torque.</dd>
+          <dt><strong>Result:</strong></dt> <dd>55° cranks with 90° struts. A 62° crank transfers motion slightly better, but its behavior varies more across the range and it needs about 30% more motor torque. 55° was the better balance. The sponsor approved it on Oct 27.</dd>
         </dl>
+        <div class="wide-table"><table class="table compare">
+          <tr><th>Crank / strut arcs</th><th>Transmission index</th><th>Condition number</th><th>Motor torque</th></tr>
+          <tr><th>55° / 90° (chosen)</th><td>0.79</td><td><strong>1.43</strong></td><td><strong>1.01</strong></td></tr>
+          <tr><th>62° / 90°</th><td><strong>0.82</strong></td><td>1.88</td><td>1.33</td></tr>
+          <tr><th>90° / 90° (best case)</th><td>0.57</td><td>3.20</td><td>2.11</td></tr>
+        </table></div>
+        <p class="fine">Three of the six, each at its worst position in the ±60° / ±30° range. Transmission index: higher is better. Condition number: 1 means the linkage responds equally in every direction. Motor torque: per unit of torque at the hand. All values are from my kinematics model.</p>
+        <p class="fine">90° links are the choice <a href="https://uspto.report/patent/grant/6355048">US patent 6,355,048</a> describes for maximum workspace. The patent leaves the angle between the input shafts open, so I tested every whole degree and used the one with the highest index, 64°.</p>
         <figure class="fig">
-          <svg viewBox="0 0 760 200" role="img" aria-labelledby="geo-t geo-d" font-family="Inter, system-ui, sans-serif">
-            <title id="geo-t">Chosen geometry vs. published layout</title>
-            <desc id="geo-d">Minimum transmission index: 0.79 for the chosen 55/90 geometry vs 0.54 for the published 90/90 layout (higher is better). Jacobian condition number: 1.43 vs 2.86 (lower is better).</desc>
-            <text x="0" y="18" font-size="13" font-weight="600" fill="#111827">Min. transmission index (higher is better)</text>
-            <text x="0" y="56" font-size="12" fill="#111827">55°/90° (chosen)</text>
-            <rect x="116" y="42" width="190" height="22" rx="3" fill="#1d4ed8"/><text x="312" y="58" font-size="12" font-weight="600" fill="#111827">0.79</text>
-            <text x="0" y="92" font-size="12" fill="#4b5563">90°/90° (published)</text>
-            <rect x="116" y="78" width="130" height="22" rx="3" fill="#9ca3af"/><text x="252" y="94" font-size="12" fill="#4b5563">0.54</text>
-            <line x1="116" y1="34" x2="116" y2="108" stroke="#d1d5db"/>
-            <text x="116" y="124" font-size="11" fill="#6b7280" text-anchor="middle">0</text><text x="356" y="124" font-size="11" fill="#6b7280" text-anchor="end">1.0</text>
-
-            <text x="400" y="18" font-size="13" font-weight="600" fill="#111827">Jacobian condition number (lower is better)</text>
-            <text x="400" y="56" font-size="12" fill="#111827">55°/90° (chosen)</text>
-            <rect x="516" y="42" width="79" height="22" rx="3" fill="#1d4ed8"/><text x="601" y="58" font-size="12" font-weight="600" fill="#111827">1.43</text>
-            <text x="400" y="92" font-size="12" fill="#4b5563">90°/90° (published)</text>
-            <rect x="516" y="78" width="158" height="22" rx="3" fill="#9ca3af"/><text x="680" y="94" font-size="12" fill="#4b5563">2.86</text>
-            <line x1="516" y1="34" x2="516" y2="108" stroke="#d1d5db"/>
-            <text x="516" y="124" font-size="11" fill="#6b7280" text-anchor="middle">1</text><text x="682" y="124" font-size="11" fill="#6b7280" text-anchor="end">3</text>
-            <text x="0" y="170" font-size="12" fill="#4b5563">Worst case over the full pitch ±60° × yaw ±30° range. Transmission index 0.79 corresponds to a transmission angle of at least 52°.</text>
-          </svg>
-        </figure>
-        <figure class="fig">
-          <img src="../assets/wrist/transmission-map.png" alt="Map of transmission index over pitch plus or minus 60 degrees and yaw plus or minus 30 degrees. It is near 1 around zero yaw and falls to 0.79 at the yaw limits, and does not change with pitch." style="width:100%;border-radius:10px">
+          <img src="../assets/wrist/transmission-index-map.png" alt="Map of transmission index over pitch plus or minus 60 degrees and yaw plus or minus 30 degrees. It is about 0.95 near zero yaw and falls to 0.79 at the yaw limits, and does not change with pitch." style="width:100%;border-radius:10px">
           <figcaption>Transmission index for the chosen geometry. It doesn't change with pitch, because both input shafts lie on the pitch axis; the worst case, 0.79, is at the yaw limits.</figcaption>
         </figure>
       </section>
       <section class="decision">
-        <h3><span class="num">3</span>Opposed input shafts instead of nested ones</h3>
+        <h3><span class="num">3.</span> Opposed input shafts instead of nested ones</h3>
         <dl class="dl">
-          <dt>Insight</dt><dd>With a 90° distal arc, a joint axis and its reverse are the same line. So one leg can be flipped through the center and driven from the opposite side, with identical kinematics (I confirmed this numerically to 1e-16).</dd>
-          <dt>Payoff</dt><dd>No hollow or nested shafts and no concentric bearings, a left/right-symmetric wrist, and both bearing bores machined in one setup so they stay concentric.</dd>
-          <dt>Note</dt><dd>This overturned an earlier check that had wrongly ruled the layout out: it flipped the shaft but not the intermediate pin.</dd>
+          <dt><strong>Started with:</strong></dt> <dd>The geometry study I ran with Claude recommended coaxial inputs, with one drive shaft passing through the other. That means hollow shafts and nested bearings.</dd>
+          <dt><strong>Changed to:</strong></dt> <dd>I replaced it with two shafts that enter from opposite sides on the same axis. This is the version I printed.</dd>
+          <dt><strong>Insight:</strong></dt> <dd>With a 90° distal arc, a joint axis and its reverse are the same line. So one leg can be flipped through the center and driven from the opposite side, with identical kinematics (I confirmed this numerically to 1e-16).</dd>
+          <dt><strong>Payoff:</strong></dt> <dd>No hollow or nested shafts and no concentric bearings, a left/right-symmetric wrist, and both bearing bores machined in one setup so they stay concentric.</dd>
+          <dt><strong>Note:</strong></dt> <dd>This overturned an earlier check that had wrongly ruled the layout out: it flipped the shaft but not the intermediate pin.</dd>
         </dl>
       </section>
     </article>
@@ -185,28 +194,28 @@
 
     <article class="prose">
       <section class="decision">
-        <h3><span class="num">4</span>Worm drive replaced by a gear sector</h3>
+        <h3><span class="num">4.</span> Worm drive replaced by a gear sector</h3>
         <dl class="dl">
-          <dt>First</dt><dd>A planetary gearbox and timing belt, rejected by the sponsor because a belt is a flexible element. I then designed a 43:1 worm drive.</dd>
-          <dt>Now</dt><dd>A 15-tooth pinion on each actuator drives a gear sector on each crank, 6:1. The crank only swings about ±85°, so it doesn't need a full gear.</dd>
-          <dt>Trade-off</dt><dd>The worm could hold a load with no power. The gear sector can't be counted on to do that, so the motors have to hold the arm's load.</dd>
-          <dt>Limit</dt><dd>Gear contact stress is close to the limit of the soft wheel, so the motor torque has to be capped in firmware.</dd>
+          <dt><strong>First:</strong></dt> <dd>A planetary gearbox and timing belt, rejected by the sponsor because a belt is a flexible element. I then designed a 43:1 worm drive.</dd>
+          <dt><strong>Now:</strong></dt> <dd>A 15-tooth pinion on each actuator drives a gear sector on each crank, 6:1. The crank only swings about ±85°, so it doesn't need a full gear.</dd>
+          <dt><strong>Trade-off:</strong></dt> <dd>The worm could hold a load with no power. The gear sector can't be counted on to do that, so the motors have to hold the arm's load.</dd>
+          <dt><strong>Limit:</strong></dt> <dd>Gear contact stress is close to the limit of the soft wheel, so the motor torque has to be capped in firmware.</dd>
         </dl>
         <figure class="fig"><img src="../assets/wrist/gear-sector.jpg" alt="Side view of the blue crank with its gear sector, bolt holes and angled bearing knuckle" style="width:100%;max-width:560px;border-radius:10px;border:1px solid var(--line)">
           <figcaption>The crank, with its gear sector and the angled knuckle that holds the strut bearing.</figcaption></figure>
       </section>
 
       <section class="decision">
-        <h3><span class="num">5</span>Steel flexures to avoid fighting the mechanism</h3>
+        <h3><span class="num">5.</span> Steel flexures to avoid fighting the mechanism</h3>
         <dl class="dl">
-          <dt>Problem</dt><dd>With rigid struts the mechanism has six redundant constraints. In metal, a 0.05 mm assembly error would become 250–500 N of internal force.</dd>
-          <dt>Tried</dt><dd>Pins have play, and rod ends develop more play as they wear.</dd>
-          <dt>Chose</dt><dd>One spring-steel blade per strut. It flexes in just the directions needed, which removes all six redundant constraints without adding a loose joint.</dd>
+          <dt><strong>Problem:</strong></dt> <dd>With rigid struts the mechanism has six redundant constraints. In metal, a 0.05 mm assembly error would become 250–500 N of internal force.</dd>
+          <dt><strong>Tried:</strong></dt> <dd>Pins have play, and rod ends develop more play as they wear.</dd>
+          <dt><strong>Chose:</strong></dt> <dd>One spring-steel blade per strut. It flexes in just the directions needed, which removes all six redundant constraints without adding a loose joint.</dd>
         </dl>
       </section>
 
       <section class="decision">
-        <h3><span class="num">6</span>The audit that changed the plan</h3>
+        <h3><span class="num">6.</span> The audit that changed the plan</h3>
         <p>Before ordering metal, I had every assumption behind the strut design re-checked. The base loads held up. Several things built on them did not:</p>
         <ul>
           <li><strong>Off the force line:</strong> the blades sat about 0.9 mm off the line of force in CAD. FEA gave 344–388 MPa, a fatigue factor of only 0.9–1.3 before any misalignment.</li>
@@ -245,7 +254,7 @@
         <li><strong>Same rules for each design.</strong> Both were compared with the same motors, gear errors, bearing clearances and payload, over simulated builds with random tolerances.</li>
         <li><strong>Clearance.</strong> The CAD is stepped through the range to look for contact. That caught the strut wrist's hand flange touching a gear at ±30° yaw, which still has to be trimmed.</li>
       </ul>
-      <p><strong>Tools:</strong> Fusion 360 for CAD and FEA, and Python for kinematics, loads and tolerance simulation. I used Claude, an AI assistant, to help write and cross-check the analysis scripts.</p>
+      <p><strong>Tools:</strong> Fusion 360 for CAD and FEA, and Python for kinematics, loads and tolerance simulation. I used Claude, an AI assistant, to help search the literature and to write and cross-check the analysis scripts.</p>
 
       <h2>Timeline</h2>
       <ol class="timeline">
