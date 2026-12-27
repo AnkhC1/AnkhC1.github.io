@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Adaptive Search Planner for an AUV · Ankush Chanda</title>
+  <title>Trident AUV Search Planner · Ankush Chanda</title>
   <meta name="description" content="A simulation study of an underwater search robot that decides, contact by contact, whether a closer look is worth the time.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,7 +32,7 @@
 
     <section class="project-head">
       <div class="card-cat">Coursework · Marine Robotics (MEC 491) · Fall 2026 · Simulation study</div>
-      <h1>Adaptive Search Planner for an Underwater Robot</h1>
+      <h1>Trident: Search Planner for an Underwater Robot</h1>
       <p class="lede">An underwater robot has two hours to find one small object among dozens of false sonar contacts. I built a planner that decides which contacts deserve a closer look, and tested it in simulation. No vehicle was built.</p>
       <div class="meta">
         <span><strong>Team:</strong> 4 students</span>
@@ -43,6 +43,7 @@
       </div>
       <div class="links">
         <a class="button" href="https://github.com/AnkhC1/trident-auv-sim">Code on GitHub</a>
+        <a class="button" href="../assets/trident/trident-report.pdf">Full report (PDF)</a>
       </div>
     </section>
 
@@ -53,6 +54,14 @@
       </video>
       <figcaption>Two simulated missions on the same seabed. Percentages are the robot's belief that a contact is the target; it recovers an object at 90%. This is a success story: the planner completed 38 of 400 missions, and I chose the one closest to their median time in which the baseline found nothing. Playback speed varies.</figcaption>
     </figure>
+
+    <article class="prose">
+      <h2>The vehicle</h2>
+      <p>Trident is my team's concept for an untethered robot that searches a 500 × 500 m area, then hovers to inspect and pick up small objects. Its dimensions, drag and power use set the limits in my simulation.</p>
+    </article>
+
+    <figure class="media" style="margin-top:20px"><img src="../assets/trident/vehicle-cad.jpg" alt="CAD render of Trident: a white torpedo-shaped hull with tunnel thrusters, a stern thruster, a side-scan sonar strip and a magnetometer on a nose boom" style="max-width:760px;border:1px solid var(--line)">
+      <figcaption>Trident concept CAD by Adam Perillo. The orange strip is the side-scan sonar; the orange nose boom holds the magnetometer.</figcaption></figure>
 
     <article class="prose">
       <h2>How it works</h2>
@@ -68,10 +77,10 @@
     </div>
 
     <article class="prose">
-      <p>I trained the detector, a U-Net, on the public <a href="https://umfieldrobotics.github.io/ai4shipwrecks/">AI4Shipwrecks</a> dataset. On unseen sites it caught 68% of labeled wreck regions, with a false-contact rate that works out to about 34 per mission. Those measured rates drive the simulation.</p>
+      <p>I trained the detector, a U-Net, on the public <a href="https://umfieldrobotics.github.io/ai4shipwrecks/">AI4Shipwrecks</a> dataset. On unseen sites it caught 68% of labeled wreck regions, though its outlines were rough (0.37 overlap with the labels, where 1 is perfect). On a clear seabed its false alarms work out to about 34 per mission. Those measured rates drive the simulation.</p>
 
       <h2>What I found</h2>
-      <p>Missions that brought back the right object, out of 400. Every strategy flies the same simulated seabeds.</p>
+      <p>Missions that brought back the right object, out of 400 on a clear seabed. Every strategy flies the same simulated seabeds.</p>
     </article>
 
     <div class="pair" style="margin-bottom:8px">
@@ -119,19 +128,21 @@
     </div>
 
     <article class="prose">
+      <p class="fine">The energy rule's 0 at slow speed comes from a spending limit in my setup, explained below. Without that limit it scores 22 on these same seabeds.</p>
       <ul>
         <li><strong>Deciding during the survey beats waiting until the end.</strong> At the faster inspection speed the planner succeeded in 38 missions, against 4 for surveying first.</li>
-        <li><strong>Time was the scarce resource, not energy.</strong> My first planner weighed information against battery use. With slow inspections it never succeeded, because it ran out of time. Counting minutes instead fixed that.</li>
-        <li><strong>Choosing the sensor mattered less than I expected.</strong> A fixed sensor order with the same time rule did about as well. The gain came from knowing when to stop looking.</li>
-        <li><strong>The problem is still hard.</strong> Even the best strategies succeeded in only about 10% of missions. The network missed the target in about 30% of them before the planner had any say.</li>
+        <li><strong>The biggest gap was a flaw in my comparison.</strong> At slow speed the energy rule never succeeded, and I first concluded that time mattered more than energy. A later check found that the energy rule could spend only 60 kJ on each contact, a limit the time rule didn't have. Giving it a ten-hour mission still scored 0. One set of 400 missions was too few to compare such low success rates, so I reran both rules on 30 sets without the limit. The energy rule won every time, with 469 successes in 12,000 missions against 200 for the time rule. It also brought back more wrong objects, 22 against 10. Appendix D of the <a href="../assets/trident/trident-report.pdf#page=10">corrected report</a> has the details.</li>
+        <li><strong>Choosing the sensor mattered less than I expected.</strong> A fixed sensor order with the same time rule did about as well.</li>
+        <li><strong>Being less strict finds more, but makes more mistakes.</strong> Requiring 80% confidence instead of 90% doubled the energy rule's successes at the faster speed, from 39 to 76. Wrong objects brought back rose from 3 to 16.</li>
+        <li><strong>The problem is still hard.</strong> At 90% confidence, even the best strategies succeeded in only about 10% of missions. The network missed the target in about 30% of them before the planner had any say. On a cluttered seabed, even at the faster speed, the time rule managed only 7 successes in 400 and the energy rule 12.</li>
       </ul>
 
       <h2>Limits</h2>
       <p>The detector learned from shipwrecks, but the target is a 0.25–0.5 m object. The accuracy of the close-up sensors is assumed, and so is a successful grasp. That makes the comparison between strategies more trustworthy than the success rates themselves. Testing it properly would need sonar data of small objects.</p>
 
-      <h2>What this project taught me</h2>
-      <p>Optimizing the wrong resource can look like good engineering. The energy-based planner was sound on paper, and only a test with a hard deadline showed what it was missing. The simple fixed-order baseline was just as useful: it showed me which part of my own idea was doing the work.</p>
-      <p class="fine">Built with Thomas P. DeAngelis, Adam Joseph Perillo and Dylan Sosa. The vehicle CAD, not shown here, is by Adam Perillo. I used Claude, an AI assistant, to help write and review the simulation code. Sonar imagery: AI4Shipwrecks, <a href="https://doi.org/10.7302/dmf4-x492">Sheppard et al. (2024)</a>, University of Michigan; overlay added.</p>
+      <h2>What this project has taught me</h2>
+      <p>A result of zero deserves suspicion before it gets an explanation. "It ran out of time" sounded right, so I built a lesson on it. The real cause was a limit that applied to one planner and not the other. Now I check that every option in a comparison plays by the same rules before I explain why one won.</p>
+      <p class="fine">Built with Thomas P. DeAngelis, Adam Joseph Perillo and Dylan Sosa. The vehicle CAD is by Adam Perillo. I used Claude, an AI assistant, to help write and review the simulation code. Sonar imagery: AI4Shipwrecks, <a href="https://doi.org/10.7302/dmf4-x492">Sheppard et al. (2024)</a>, University of Michigan; overlay added.</p>
     </article>
 
     <p style="padding: 24px 0 72px"><a href="../index.html">← Back to all projects</a></p>
