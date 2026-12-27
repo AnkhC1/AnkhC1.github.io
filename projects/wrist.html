@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3-DoF Robotic Wrist · Ankush Chanda</title>
+  <meta name="description" content="A sponsored senior capstone: a compact, rigidly driven 3-DoF robotic wrist built on a spherical five-bar linkage with a true pitch/yaw common center.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="../index.html">Ankush Chanda</a>
+      <nav class="nav" aria-label="Main">
+        <a href="../index.html" aria-current="page">Projects</a>
+        <a href="../resume.pdf">Resume</a>
+        <a href="../about.html">About</a>
+        <a href="mailto:ankush.chanda@stonybrook.edu">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <a class="back" href="../index.html">← All projects</a>
+
+    <section class="project-head">
+      <div class="card-cat">Senior Design · Sponsored capstone · Fall 2026 – Spring 2027</div>
+      <h1>3-DoF Mechanism-Driven Robotic Wrist</h1>
+      <p class="lede">A compact, rigidly driven wrist for a robot arm, with pitch and yaw that share one true center. I designed a spherical linkage for it, printed the mechanism at full scale, then audited my own design and found its weak point. I'm now weighing it against a bevel-gear alternative before any metal is cut.</p>
+      <div class="meta">
+        <span><strong>Team:</strong> 4 students, industry sponsor</span>
+        <span><strong>My scope:</strong> pitch/yaw mechanism</span>
+        <span><strong>Status:</strong> kinematic prototype built; choosing between designs</span>
+      </div>
+      <div class="tags">
+        <span>Mechanism synthesis</span><span>Spherical linkages</span><span>Gear design</span><span>Flexures</span><span>Tolerance analysis</span><span>Fusion 360</span><span>FEA</span><span>Python</span><span>3D printing</span><span>DFM</span>
+      </div>
+    </section>
+
+    <div class="pair">
+      <figure>
+        <video class="tall" controls muted loop autoplay playsinline preload="metadata" poster="../assets/wrist/stage0-poster.jpg">
+          <source src="../assets/wrist/stage0-motion.mp4" type="video/mp4">
+        </video>
+        <figcaption>Stage 0: the 55°/90° linkage, printed full scale in PLA and moved by hand. It has four bearings and no motors. (1.5× speed.)</figcaption>
+      </figure>
+      <figure>
+        <video class="tall" controls muted loop autoplay playsinline preload="metadata" poster="../assets/wrist/mechanism-motion-poster.jpg">
+          <source src="../assets/wrist/mechanism-motion.mp4" type="video/mp4">
+        </video>
+        <figcaption>The same linkage in my Python kinematics model, swept through ±60° pitch and ±30° yaw. However it moves, the hand pivots about one fixed point.</figcaption>
+      </figure>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="stat-num">±60° / ±30°</div><div class="stat-label">Pitch and yaw range, with no singularities</div></div>
+      <div class="stat"><div class="stat-num">0.79 <small>vs 0.54</small></div><div class="stat-label">Minimum transmission index, my linkage vs. a published layout</div></div>
+      <div class="stat"><div class="stat-num">14 <small>vs 19 arcmin</small></div><div class="stat-label">Predicted lost motion, strut vs. bevel (limit 15)</div></div>
+      <div class="stat"><div class="stat-num">0.045 <small>vs 0.10 mm</small></div><div class="stat-label">Alignment error each can tolerate, strut vs. bevel</div></div>
+    </div>
+
+    <article class="prose">
+      <h2>The problem</h2>
+      <p>The sponsor needed a wrist for a domestic-assistance arm: think opening a fridge and pulling out a plate or a drink. Their priorities were specific. Pitch and yaw had to share a <em>true</em> common center, the wrist had to run closed-loop, and the transmission could contain no belts or capstan cables, because flexible elements add hysteresis and change over time.</p>
+      <p>I turned those priorities into a versioned requirements spec with a verification method for every line. The ones that drove the design:</p>
+    </article>
+
+    <div class="prose wide-table">
+      <table class="table">
+        <tr><th>Common wrist center</th><td>Pitch and yaw axes intersect by construction; measured miss ≤ 1 mm. <em>Primary requirement.</em></td></tr>
+        <tr><th>Range of motion</th><td>Pitch ±60°, yaw ±30°, roll ±90° minimum (continuous 360° planned)</td></tr>
+        <tr><th>Static load</th><td>Tiered: 5, 10 and 20 kg tiers. Current designs are sized for 5 kg plus a 1 kg hand</td></tr>
+        <tr><th>Envelope</th><td>≤ 120 mm diameter at the wrist center; motors inside a ≤ 100 mm forearm</td></tr>
+        <tr><th>Lost motion</th><td>≤ 15 arcmin at the hand about any axis</td></tr>
+        <tr><th>Transmission</th><td>Rigid only: linkages and gears, no belts or cables</td></tr>
+        <tr><th>Control</th><td>Closed-loop position control on all three axes</td></tr>
+        <tr><th>Budget</th><td>$1,120 for the whole team</td></tr>
+      </table>
+      <p class="role">I own the pitch/yaw mechanism: the kinematics, drivetrain, loads, tolerances and CAD. Teammates own the roll stage, electronics, drawings and budget.</p>
+    </div>
+
+    <article class="prose">
+      <h2>Designing the linkage</h2>
+      <p>The first three decisions set the geometry. The printed prototype shows this geometry on its own, without the U-joint.</p>
+      <section class="decision">
+        <h3><span class="num">1</span>A spherical five-bar on a U-joint</h3>
+        <dl class="dl">
+          <dt>Chose</dt><dd>A 2-RRR spherical five-bar driven by two motors fixed in the forearm, with the hand hung on a universal joint whose axes meet at the wrist center.</dd>
+          <dt>Over</dt><dd>A serial gimbal (motors ride on the moving stages), gear differentials, and a published 90°/90° parallel wrist.</dd>
+          <dt>Why</dt><dd>It delivers the sponsor's common center by construction rather than by tolerance, and it keeps both actuators off the moving hand.</dd>
+        </dl>
+      </section>
+      <section class="decision">
+        <h3><span class="num">2</span>Link geometry chosen by transmission quality</h3>
+        <dl class="dl">
+          <dt>Method</dt><dd>I synthesized seven candidate geometries in Python and ranked them on minimum transmission index (how well input torque turns into output motion), Jacobian condition number, worst-case actuator torque and speed, travel, and clearance.</dd>
+          <dt>Result</dt><dd>55°/90° link arcs won clearly over the published 90°/90° layout. The sponsor approved it on Oct 27.</dd>
+        </dl>
+        <figure class="fig">
+          <svg viewBox="0 0 760 200" role="img" aria-labelledby="geo-t geo-d" font-family="Inter, system-ui, sans-serif">
+            <title id="geo-t">Chosen geometry vs. published layout</title>
+            <desc id="geo-d">Minimum transmission index: 0.79 for the chosen 55/90 geometry vs 0.54 for the published 90/90 layout (higher is better). Jacobian condition number: 1.43 vs 2.86 (lower is better).</desc>
+            <text x="0" y="18" font-size="13" font-weight="600" fill="#111827">Min. transmission index (higher is better)</text>
+            <text x="0" y="56" font-size="12" fill="#111827">55°/90° (chosen)</text>
+            <rect x="116" y="42" width="190" height="22" rx="3" fill="#1d4ed8"/><text x="312" y="58" font-size="12" font-weight="600" fill="#111827">0.79</text>
+            <text x="0" y="92" font-size="12" fill="#4b5563">90°/90° (published)</text>
+            <rect x="116" y="78" width="130" height="22" rx="3" fill="#9ca3af"/><text x="252" y="94" font-size="12" fill="#4b5563">0.54</text>
+            <line x1="116" y1="34" x2="116" y2="108" stroke="#d1d5db"/>
+            <text x="116" y="124" font-size="11" fill="#6b7280" text-anchor="middle">0</text><text x="356" y="124" font-size="11" fill="#6b7280" text-anchor="end">1.0</text>
+
+            <text x="400" y="18" font-size="13" font-weight="600" fill="#111827">Jacobian condition number (lower is better)</text>
+            <text x="400" y="56" font-size="12" fill="#111827">55°/90° (chosen)</text>
+            <rect x="516" y="42" width="79" height="22" rx="3" fill="#1d4ed8"/><text x="601" y="58" font-size="12" font-weight="600" fill="#111827">1.43</text>
+            <text x="400" y="92" font-size="12" fill="#4b5563">90°/90° (published)</text>
+            <rect x="516" y="78" width="158" height="22" rx="3" fill="#9ca3af"/><text x="680" y="94" font-size="12" fill="#4b5563">2.86</text>
+            <line x1="516" y1="34" x2="516" y2="108" stroke="#d1d5db"/>
+            <text x="516" y="124" font-size="11" fill="#6b7280" text-anchor="middle">1</text><text x="682" y="124" font-size="11" fill="#6b7280" text-anchor="end">3</text>
+            <text x="0" y="170" font-size="12" fill="#4b5563">Worst case over the full pitch ±60° × yaw ±30° range. Transmission index 0.79 corresponds to a transmission angle of at least 52°.</text>
+          </svg>
+        </figure>
+        <figure class="fig">
+          <img src="../assets/wrist/transmission-map.png" alt="Map of transmission index over pitch plus or minus 60 degrees and yaw plus or minus 30 degrees. It is near 1 around zero yaw and falls to 0.79 at the yaw limits, and does not change with pitch." style="width:100%;border-radius:10px">
+          <figcaption>Transmission index for the chosen geometry. It doesn't change with pitch, because both input shafts lie on the pitch axis; the worst case, 0.79, is at the yaw limits.</figcaption>
+        </figure>
+      </section>
+      <section class="decision">
+        <h3><span class="num">3</span>Opposed input shafts instead of nested ones</h3>
+        <dl class="dl">
+          <dt>Insight</dt><dd>With a 90° distal arc, a joint axis and its reverse are the same line. So one leg can be flipped through the center and driven from the opposite side, with identical kinematics (I confirmed this numerically to 1e-16).</dd>
+          <dt>Payoff</dt><dd>No hollow or nested shafts and no concentric bearings, a left/right-symmetric wrist, and both bearing bores machined in one setup so they stay concentric.</dd>
+          <dt>Note</dt><dd>This overturned an earlier check that had wrongly ruled the layout out: it flipped the shaft but not the intermediate pin.</dd>
+        </dl>
+      </section>
+    </article>
+
+    <article class="prose">
+      <h2>Candidate 1: the strut wrist</h2>
+      <p>This is the linkage turned into a load-carrying design. Each actuator in the forearm drives a crank, two struts carry the motion to the hand, and a universal joint at the center fixes where the hand pivots. The U-joint takes four of the hand's six degrees of freedom, so the struts only have to set pitch and yaw.</p>
+    </article>
+
+    <div class="pair">
+      <figure><img class="contain" src="../assets/wrist/strut-cad.jpg" alt="CAD of the strut wrist: red and blue cranks with gear sectors on either side of a green U-joint and hand flange, joined by orange struts">
+        <figcaption>Strut wrist CAD. Red and blue: cranks. Orange: struts. Green: U-joint and hand flange.</figcaption></figure>
+      <figure><img class="contain" src="../assets/wrist/strut-closeup.jpg" alt="Close-up of the two orange struts, each split by a thin steel blade clamped between two blocks">
+        <figcaption>Each strut is split by a thin steel blade that flexes to absorb small misalignments.</figcaption></figure>
+    </div>
+
+    <figure class="fig-wide">
+      <svg viewBox="0 0 760 300" role="img" aria-labelledby="arch-t arch-d" font-family="Inter, system-ui, sans-serif">
+        <title id="arch-t">Pitch/yaw architecture</title>
+        <desc id="arch-d">Two actuators in the forearm drive 6:1 gear sectors, which turn cranks; struts with blade flexures move the hand, which pivots on a U-joint. Encoders on the U-joint feed the controller, which commands the actuators.</desc>
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker></defs>
+        <text x="28" y="36" font-size="15" font-weight="600" fill="#111827">Motors stay in the forearm; the loop closes on the hand's real angle</text>
+        <text x="28" y="57" font-size="12" fill="#4b5563">One of two mirror-image legs shown. A separate roll stage will carry this assembly.</text>
+        <g fill="none" stroke="#6b7280" stroke-width="1.4">
+          <path d="M198 118H222" marker-end="url(#ah)"/><path d="M376 118H400" marker-end="url(#ah)"/><path d="M554 118H578" marker-end="url(#ah)"/>
+          <path d="M655 154V202" marker-end="url(#ah)"/><path d="M578 238H554" marker-end="url(#ah)"/><path d="M400 238H198" marker-end="url(#ah)"/><path d="M121 202V154" marker-end="url(#ah)"/>
+        </g>
+        <g font-size="13" text-anchor="middle">
+          <rect x="44" y="82" width="154" height="72" rx="8" fill="#fff" stroke="#9ca3af"/>
+          <text x="121" y="107" font-weight="600" fill="#111827">Two actuators</text><text x="121" y="125" font-size="12" fill="#4b5563">one per side,</text><text x="121" y="141" font-size="12" fill="#4b5563">fixed in forearm</text>
+          <rect x="222" y="82" width="154" height="72" rx="8" fill="#fff" stroke="#9ca3af"/>
+          <text x="299" y="107" font-weight="600" fill="#111827">Gear sector 6:1</text><text x="299" y="125" font-size="12" fill="#4b5563">pinion on a sector</text><text x="299" y="141" font-size="12" fill="#4b5563">bolted to each crank</text>
+          <rect x="400" y="82" width="154" height="72" rx="8" fill="#fff" stroke="#9ca3af"/>
+          <text x="477" y="107" font-weight="600" fill="#111827">Crank (55° arc)</text><text x="477" y="125" font-size="12" fill="#4b5563">opposed coaxial</text><text x="477" y="141" font-size="12" fill="#4b5563">input shafts</text>
+          <rect x="578" y="82" width="154" height="72" rx="8" fill="#fff" stroke="#9ca3af"/>
+          <text x="655" y="107" font-weight="600" fill="#111827">Strut (90° arc)</text><text x="655" y="125" font-size="12" fill="#4b5563">with a steel</text><text x="655" y="141" font-size="12" fill="#4b5563">blade flexure</text>
+          <rect x="44" y="202" width="154" height="72" rx="8" fill="#fff" stroke="#9ca3af"/>
+          <text x="121" y="227" font-weight="600" fill="#111827">Controller</text><text x="121" y="245" font-size="12" fill="#4b5563">closed loop on</text><text x="121" y="261" font-size="12" fill="#4b5563">the joint angles</text>
+          <rect x="400" y="202" width="154" height="72" rx="8" fill="#eff4ff" stroke="#1d4ed8" stroke-width="2"/>
+          <text x="477" y="227" font-weight="600" fill="#111827">U-joint</text><text x="477" y="245" font-size="12" fill="#111827">holds 4 of 6 hand DOF;</text><text x="477" y="261" font-size="12" fill="#111827">sets the common center</text>
+          <rect x="578" y="202" width="154" height="72" rx="8" fill="#fff" stroke="#9ca3af"/>
+          <text x="655" y="227" font-weight="600" fill="#111827">Hand</text><text x="655" y="245" font-size="12" fill="#4b5563">pitch ±60°,</text><text x="655" y="261" font-size="12" fill="#4b5563">yaw ±30°</text>
+        </g>
+        <g font-size="12" fill="#4b5563">
+          <text x="299" y="230" text-anchor="middle">14-bit encoders</text>
+          <text x="130" y="182">motor commands</text>
+          <text x="664" y="182">sets pitch/yaw</text>
+        </g>
+      </svg>
+    </figure>
+
+    <article class="prose">
+      <section class="decision">
+        <h3><span class="num">4</span>Worm drive replaced by a gear sector</h3>
+        <dl class="dl">
+          <dt>First</dt><dd>A planetary gearbox and timing belt, rejected by the sponsor because a belt is a flexible element. I then designed a 43:1 worm drive.</dd>
+          <dt>Now</dt><dd>A 15-tooth pinion on each actuator drives a gear sector on each crank, 6:1. The crank only swings about ±85°, so it doesn't need a full gear.</dd>
+          <dt>Trade-off</dt><dd>The worm could hold a load with no power. The gear sector can't be counted on to do that, so the motors have to hold the arm's load.</dd>
+          <dt>Limit</dt><dd>Gear contact stress is close to the limit of the soft wheel, so the motor torque has to be capped in firmware.</dd>
+        </dl>
+        <figure class="fig"><img src="../assets/wrist/gear-sector.jpg" alt="Side view of the blue crank with its gear sector, bolt holes and angled bearing knuckle" style="width:100%;max-width:560px;border-radius:10px;border:1px solid var(--line)">
+          <figcaption>The crank, with its gear sector and the angled knuckle that holds the strut bearing.</figcaption></figure>
+      </section>
+
+      <section class="decision">
+        <h3><span class="num">5</span>Steel flexures to avoid fighting the mechanism</h3>
+        <dl class="dl">
+          <dt>Problem</dt><dd>With rigid struts the mechanism has six redundant constraints. In metal, a 0.05 mm assembly error would become 250–500 N of internal force.</dd>
+          <dt>Tried</dt><dd>Pins have play, and rod ends develop more play as they wear.</dd>
+          <dt>Chose</dt><dd>One spring-steel blade per strut. It flexes in just the directions needed, which removes all six redundant constraints without adding a loose joint.</dd>
+        </dl>
+      </section>
+
+      <section class="decision">
+        <h3><span class="num">6</span>The audit that changed the plan</h3>
+        <p>Before ordering metal, I had every assumption behind the strut design re-checked. The base loads held up. Several things built on them did not:</p>
+        <ul>
+          <li><strong>Off the force line:</strong> the blades sat about 0.9 mm off the line of force in CAD. FEA gave 344–388 MPa, a fatigue factor of only 0.9–1.3 before any misalignment.</li>
+          <li><strong>Missing load:</strong> roll torque from the hand had been left out. Including an assumed 7 N·m raises the peak strut force from 551 N to 658 N.</li>
+          <li><strong>Seven axes, one point:</strong> the design needs seven axes to meet, with nothing to adjust at assembly. Any error bends the blades on every cycle, and they would fatigue with no visible warning.</li>
+        </ul>
+        <p>The first two can be fixed. The third is built into the concept, and it is why I started looking at a second design.</p>
+      </section>
+    </article>
+
+    <article class="prose">
+      <h2>Candidate 2: the bevel differential</h2>
+      <p>The U-joint already provides the common center. The linkage around it only does one more job: it mixes two motors into pitch and yaw. Three matching bevel gears can do the same. Turn both side gears together and the hand pitches; turn them in opposite directions and it yaws. A teammate had also proposed a differential wrist earlier in the project.</p>
+    </article>
+
+    <figure class="media"><img src="../assets/wrist/bevel-cad.jpg" alt="CAD of the bevel differential wrist on a test stand: two orange side gears either side of a green hand yoke, driven by gears from two motors below" style="max-width:720px;border:1px solid var(--line)">
+      <figcaption>Bevel wrist prototype CAD on its test stand. Orange: side gears. Blue: carrier. Green: hand yoke.</figcaption></figure>
+
+    <article class="prose">
+      <h2>How they compare</h2>
+      <div class="wide-table"><table class="table compare">
+        <tr><th></th><th>Strut wrist (corrected)</th><th>Bevel wrist</th></tr>
+        <tr><th>Cross-section at the wrist</th><td>117 × 100 mm</td><td><strong>77 × 100 mm</strong></td></tr>
+        <tr><th>Lost motion at the hand</th><td><strong>14 arcmin</strong></td><td>19 arcmin, over the 15 limit</td></tr>
+        <tr><th>Axes that must meet</th><td>7, across several parts</td><td><strong>2, in one part</strong></td></tr>
+        <tr><th>Alignment error allowed</th><td>0.045 mm, no adjustment</td><td><strong>0.10 mm, shimmed at assembly</strong></td></tr>
+        <tr><th>Motor-to-hand math</th><td>Trigonometry, varies with pose</td><td><strong>Add and subtract two angles</strong></td></tr>
+        <tr><th>Mass</th><td><strong>Baseline</strong></td><td>About 1 kg more</td></tr>
+      </table></div>
+      <p>These are predictions from calculation and CAD, not measurements. Lost motion is the value 95% of simulated builds stay under. The strut column assumes the audit's fixes, which are not all in the CAD yet.</p>
+      <p><strong>Where it stands:</strong> neither design wins outright. The bevel wrist is easier to build and slimmer but too loose, and the strut wrist meets the lost-motion limit by one arcminute if everything is machined almost perfectly. I'm also looking at a third, linkage-driven concept, which is at an early study stage.</p>
+
+      <h2>How I check the work</h2>
+      <ul>
+        <li><strong>Kinematics, twice.</strong> The equations were rebuilt independently and compared with the originals. The two versions agree to 1e-13, with no singularity anywhere in the range.</li>
+        <li><strong>Same rules for each design.</strong> Both were compared with the same motors, gear errors, bearing clearances and payload, over simulated builds with random tolerances.</li>
+        <li><strong>Clearance.</strong> The CAD is stepped through the range to look for contact. That caught the strut wrist's hand flange touching a gear at ±30° yaw, which still has to be trimmed.</li>
+      </ul>
+      <p><strong>Tools:</strong> Fusion 360 for CAD and FEA, and Python for kinematics, loads and tolerance simulation. I used Claude, an AI assistant, to help write and cross-check the analysis scripts.</p>
+
+      <h2>Timeline</h2>
+      <ol class="timeline">
+        <li class="done"><div class="when">Oct 15, 2026</div><div class="what">Requirements set</div><p>A true common center became the primary requirement after a sponsor meeting.</p></li>
+        <li class="done"><div class="when">Oct 27, 2026</div><div class="what">Linkage approved by the sponsor</div><p>55°/90° five-bar with opposed inputs.</p></li>
+        <li class="done"><div class="when">Nov 2026</div><div class="what">Strut design with worm drive</div><p>Blade flexures added to the struts.</p></li>
+        <li class="done"><div class="when">By Dec 2026</div><div class="what">Stage 0 printed</div><p>Full-scale linkage, moves by hand without binding.</p></li>
+        <li class="done"><div class="when">Dec 13, 2026</div><div class="what">Worm drive replaced by gear sectors</div></li>
+        <li class="done"><div class="when">Dec 23, 2026</div><div class="what">Design audit</div><p>Strut weak points found; bevel wrist added as a candidate.</p></li>
+        <li><div class="when">Next</div><div class="what">Print the bevel prototype, then choose</div><p>Check assembly, range and clearance, and agree the direction with the sponsor.</p></li>
+        <li><div class="when">Spring 2027</div><div class="what">Closed-loop control, metal build and testing</div><p>Range of motion, lost motion, repeatability and load capacity.</p></li>
+      </ol>
+
+      <h2>What this project has taught me</h2>
+      <p>A design can pass every check you thought to run and still have the wrong foundation. My strut wrist had good kinematics and a mechanism that moved well in my hands, but it needed more precision than our shop can reliably hold. I would much rather find that on paper than in metal.</p>
+      <p>It also taught me that GD&amp;T, manufacturing and assembly can matter as much as the analysis a design starts from. Which features locate a part, how much error each one can take, and what can still be adjusted at assembly are design decisions. I now ask those questions while I'm choosing a concept, not once the drawings are due.</p>
+    </article>
+
+    <p style="padding: 24px 0 72px"><a href="../index.html">← Back to all projects</a></p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <a href="mailto:ankush.chanda@stonybrook.edu">ankush.chanda@stonybrook.edu</a>
+      <a href="https://www.linkedin.com/in/ankush-chanda/">LinkedIn</a>
+      <a href="https://github.com/AnkhC1">GitHub</a>
+    </div>
+  </footer>
+</body>
+</html>
