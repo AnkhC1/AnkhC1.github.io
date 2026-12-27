@@ -136,6 +136,8 @@
       <section class="decision">
         <h3><span class="num">3.</span> Opposed input shafts instead of nested ones</h3>
         <dl class="dl">
+          <dt><strong>Started with:</strong></dt> <dd>The geometry study I ran with Claude recommended coaxial inputs, with one drive shaft passing through the other. That means hollow shafts and nested bearings.</dd>
+          <dt><strong>Changed to:</strong></dt> <dd>I replaced it with two shafts that enter from opposite sides on the same axis. This is the version I printed.</dd>
           <dt><strong>Insight:</strong></dt> <dd>With a 90° distal arc, a joint axis and its reverse are the same line. So one leg can be flipped through the center and driven from the opposite side, with identical kinematics (I confirmed this numerically to 1e-16).</dd>
           <dt><strong>Payoff:</strong></dt> <dd>No hollow or nested shafts and no concentric bearings, a left/right-symmetric wrist, and both bearing bores machined in one setup so they stay concentric.</dd>
           <dt><strong>Note:</strong></dt> <dd>This overturned an earlier check that had wrongly ruled the layout out: it flipped the shaft but not the intermediate pin.</dd>
