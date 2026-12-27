@@ -201,3 +201,9 @@ figcaption { font-size: 14px; color: var(--faint); margin-top: 10px; }
 /* Keep diagram text legible on phones: scroll sideways instead of shrinking */
 .fig, .fig-wide { overflow-x: auto; }
 @media (max-width: 640px) { .fig svg, .fig-wide svg { min-width: 620px; } }
+
+/* Paired videos and comparison table */
+.pair video.tall { width: 100%; aspect-ratio: 4 / 5; object-fit: contain; background: #f8fafc; border-radius: 10px; display: block; }
+.table.compare { min-width: 560px; }
+.table.compare th { width: 30%; }
+.table.compare tr:first-child th { width: 35%; }
