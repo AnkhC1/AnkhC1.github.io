@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adaptive Search Planner for an AUV · Ankush Chanda</title>
+  <meta name="description" content="A simulation study of an underwater search robot that decides, contact by contact, whether a closer look is worth the time.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css?v=3">
+  <style>
+    .media .mission { max-width: none; max-height: none; background: #09111f; aspect-ratio: 1280 / 740; }
+    @media (max-width: 640px) { .media .mission { aspect-ratio: 720 / 1470; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="../index.html">Ankush Chanda</a>
+      <nav class="nav" aria-label="Main">
+        <a href="../index.html" aria-current="page">Projects</a>
+        <a href="../resume.pdf">Resume</a>
+        <a href="../about.html">About</a>
+        <a href="mailto:ankchanda@gmail.com">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <a class="back" href="../index.html">← All projects</a>
+
+    <section class="project-head">
+      <div class="card-cat">Coursework · Marine Robotics (MEC 491) · Fall 2026 · Simulation study</div>
+      <h1>Adaptive Search Planner for an Underwater Robot</h1>
+      <p class="lede">An underwater robot has two hours to find one small object among dozens of false sonar contacts. I built a planner that decides which contacts deserve a closer look, and tested it in simulation. No vehicle was built.</p>
+      <div class="meta">
+        <span><strong>Team:</strong> 4 students</span>
+        <span><strong>My scope:</strong> technical approach: sonar detector, planner and simulation</span>
+      </div>
+      <div class="tags">
+        <span>Bayesian inference</span><span>Information gain</span><span>Monte Carlo simulation</span><span>U-Net segmentation</span><span>Side-scan sonar</span><span>Python</span><span>PyTorch</span>
+      </div>
+      <div class="links">
+        <a class="button" href="https://github.com/AnkhC1/trident-auv-sim">Code on GitHub</a>
+      </div>
+    </section>
+
+    <figure class="media">
+      <video controls muted loop autoplay playsinline preload="metadata" poster="../assets/trident/mission-poster.jpg" class="mission">
+        <source src="../assets/trident/mission.mp4" type="video/mp4" media="(min-width: 641px)">
+        <source src="../assets/trident/mission-tall.mp4" type="video/mp4">
+      </video>
+      <figcaption>Two simulated missions on the same seabed. Percentages are the robot's belief that a contact is the target; it recovers an object at 90%. This is a success story: the planner completed 38 of 400 missions, and I chose the one closest to their median time in which the baseline found nothing. Playback speed varies.</figcaption>
+    </figure>
+
+    <article class="prose">
+      <h2>How it works</h2>
+      <p>The robot sweeps the area with side-scan sonar, and a neural network flags anything that might be an object. Most flags are false. For each one, the planner tracks the probability that it is the target, debris, a rock or nothing.</p>
+      <p>It then asks how much a closer look with the magnetometer, forward sonar or camera would be expected to teach it per minute. If that beats the value of continuing the survey, it goes to look. The bar rises as spare time runs out.</p>
+    </article>
+
+    <div class="pair" style="margin-top:24px">
+      <figure><img src="../assets/trident/sonar-raw.jpg" alt="Side-scan sonar image of a shipwreck lying on the lakebed, its hull outline bright against a dark acoustic shadow" style="aspect-ratio:1/1">
+        <figcaption>Real side-scan sonar of the wreck Lucinda van Valkenburg, from a site the network never trained on.</figcaption></figure>
+      <figure><img src="../assets/trident/sonar-detected.jpg" alt="The same sonar image with the detected wreck shaded orange and the expert label outlined in white; the two mostly overlap" style="aspect-ratio:1/1">
+        <figcaption>Orange: what my detector marked. White outline: the expert label. This is one of its better images.</figcaption></figure>
+    </div>
+
+    <article class="prose">
+      <p>I trained the detector, a U-Net, on the public <a href="https://umfieldrobotics.github.io/ai4shipwrecks/">AI4Shipwrecks</a> dataset. On unseen sites it caught 68% of labeled wreck regions, with a false-contact rate that works out to about 34 per mission. Those measured rates drive the simulation.</p>
+
+      <h2>What I found</h2>
+      <p>Missions that brought back the right object, out of 400. Every strategy flies the same simulated seabeds.</p>
+    </article>
+
+    <div class="pair" style="margin-bottom:8px">
+      <figure>
+        <svg viewBox="0 0 390 208" role="img" aria-label="Fast inspection (1.2 m/s), successful missions out of 400: Survey first, then inspect 4, Inspect every contact 8, Planner, energy rule 39, Planner, time rule 38, Fixed sensor order, time rule 36." font-family="Inter, system-ui, sans-serif" font-size="13" fill="#111827" style="width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px">
+          <text x="208" y="24" font-weight="600">Fast inspection (1.2 m/s)</text>
+          <path d="M208 38V198" stroke="#d1d5db"/>
+          <text x="198" y="58.5" text-anchor="end" font-weight="400">Survey first, then inspect</text>
+          <path d="M208 44h10.0a4.0 4.0 0 0 1 4.0 4.0v12.0a4.0 4.0 0 0 1 -4.0 4.0h-10.0z" fill="#9ca3af"/>
+          <text x="229" y="58.5" font-weight="600">4</text>
+          <text x="198" y="90.5" text-anchor="end" font-weight="400">Inspect every contact</text>
+          <path d="M208 76h24.0a4.0 4.0 0 0 1 4.0 4.0v12.0a4.0 4.0 0 0 1 -4.0 4.0h-24.0z" fill="#9ca3af"/>
+          <text x="243" y="90.5" font-weight="600">8</text>
+          <text x="198" y="122.5" text-anchor="end" font-weight="400">Planner, energy rule</text>
+          <path d="M208 108h132.5a4.0 4.0 0 0 1 4.0 4.0v12.0a4.0 4.0 0 0 1 -4.0 4.0h-132.5z" fill="#9ca3af"/>
+          <text x="352" y="122.5" font-weight="600">39</text>
+          <text x="198" y="154.5" text-anchor="end" font-weight="600">Planner, time rule</text>
+          <path d="M208 140h129.0a4.0 4.0 0 0 1 4.0 4.0v12.0a4.0 4.0 0 0 1 -4.0 4.0h-129.0z" fill="#1d4ed8"/>
+          <text x="348" y="154.5" font-weight="600">38</text>
+          <text x="198" y="186.5" text-anchor="end" font-weight="400">Fixed sensor order, time rule</text>
+          <path d="M208 172h122.0a4.0 4.0 0 0 1 4.0 4.0v12.0a4.0 4.0 0 0 1 -4.0 4.0h-122.0z" fill="#9ca3af"/>
+          <text x="341" y="186.5" font-weight="600">36</text>
+        </svg>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 390 208" role="img" aria-label="Slow inspection (0.6 m/s), successful missions out of 400: Survey first, then inspect 2, Inspect every contact 6, Planner, energy rule 0, Planner, time rule 15, Fixed sensor order, time rule 16." font-family="Inter, system-ui, sans-serif" font-size="13" fill="#111827" style="width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px">
+          <text x="208" y="24" font-weight="600">Slow inspection (0.6 m/s)</text>
+          <path d="M208 38V198" stroke="#d1d5db"/>
+          <text x="198" y="58.5" text-anchor="end" font-weight="400">Survey first, then inspect</text>
+          <path d="M208 44h3.5a3.5 3.5 0 0 1 3.5 3.5v13.0a3.5 3.5 0 0 1 -3.5 3.5h-3.5z" fill="#9ca3af"/>
+          <text x="222" y="58.5" font-weight="600">2</text>
+          <text x="198" y="90.5" text-anchor="end" font-weight="400">Inspect every contact</text>
+          <path d="M208 76h17.0a4.0 4.0 0 0 1 4.0 4.0v12.0a4.0 4.0 0 0 1 -4.0 4.0h-17.0z" fill="#9ca3af"/>
+          <text x="236" y="90.5" font-weight="600">6</text>
+          <text x="198" y="122.5" text-anchor="end" font-weight="400">Planner, energy rule</text>
+          <text x="215" y="122.5" font-weight="600">0</text>
+          <text x="198" y="154.5" text-anchor="end" font-weight="600">Planner, time rule</text>
+          <path d="M208 140h48.5a4.0 4.0 0 0 1 4.0 4.0v12.0a4.0 4.0 0 0 1 -4.0 4.0h-48.5z" fill="#1d4ed8"/>
+          <text x="268" y="154.5" font-weight="600">15</text>
+          <text x="198" y="186.5" text-anchor="end" font-weight="400">Fixed sensor order, time rule</text>
+          <path d="M208 172h52.0a4.0 4.0 0 0 1 4.0 4.0v12.0a4.0 4.0 0 0 1 -4.0 4.0h-52.0z" fill="#9ca3af"/>
+          <text x="271" y="186.5" font-weight="600">16</text>
+        </svg>
+      </figure>
+    </div>
+
+    <article class="prose">
+      <ul>
+        <li><strong>Deciding during the survey beats waiting until the end.</strong> At the faster inspection speed the planner succeeded in 38 missions, against 4 for surveying first.</li>
+        <li><strong>Time was the scarce resource, not energy.</strong> My first planner weighed information against battery use. With slow inspections it never succeeded, because it ran out of time. Counting minutes instead fixed that.</li>
+        <li><strong>Choosing the sensor mattered less than I expected.</strong> A fixed sensor order with the same time rule did about as well. The gain came from knowing when to stop looking.</li>
+        <li><strong>The problem is still hard.</strong> Even the best strategies succeeded in only about 10% of missions. The network missed the target in about 30% of them before the planner had any say.</li>
+      </ul>
+
+      <h2>Limits</h2>
+      <p>The detector learned from shipwrecks, but the target is a 0.25–0.5 m object. The accuracy of the close-up sensors is assumed, and so is a successful grasp. That makes the comparison between strategies more trustworthy than the success rates themselves. Testing it properly would need sonar data of small objects.</p>
+
+      <h2>What this project taught me</h2>
+      <p>Optimizing the wrong resource can look like good engineering. The energy-based planner was sound on paper, and only a test with a hard deadline showed what it was missing. The simple fixed-order baseline was just as useful: it showed me which part of my own idea was doing the work.</p>
+      <p class="fine">Built with Thomas P. DeAngelis, Adam Joseph Perillo and Dylan Sosa. The vehicle CAD, not shown here, is by Adam Perillo. I used Claude, an AI assistant, to help write and review the simulation code. Sonar imagery: AI4Shipwrecks, <a href="https://doi.org/10.7302/dmf4-x492">Sheppard et al. (2024)</a>, University of Michigan; overlay added.</p>
+    </article>
+
+    <p style="padding: 24px 0 72px"><a href="../index.html">← Back to all projects</a></p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <a href="mailto:ankchanda@gmail.com">ankchanda@gmail.com</a>
+      <a href="https://www.linkedin.com/in/ankush-chanda/">LinkedIn</a>
+      <a href="https://github.com/AnkhC1">GitHub</a>
+    </div>
+  </footer>
+</body>
+</html>
