@@ -223,3 +223,5 @@ figcaption { font-size: 14px; color: var(--faint); margin-top: 10px; }
 .g-list li + li { border-top: 1px solid var(--line); }
 .g-note { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
 @media (max-width: 640px) { .g-card h3 { min-height: 0; } }
+.fine { font-size: 14px !important; line-height: 1.55; color: var(--muted) !important; margin: 10px 0 0; }
+.decision .table.compare th { width: auto; }

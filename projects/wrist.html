@@ -67,7 +67,7 @@
         <div class="g-card">
           <h3>How well the linkage transfers motion</h3>
           <p class="g-big">0.79 out of 1</p>
-          <p class="g-note">Worst-case transmission index. A linkage with all 90° links scores 0.54.</p>
+          <p class="g-note">Transmission index at the worst position: 1 is ideal, and near 0 the linkage locks up.</p>
         </div>
         <div class="g-card">
           <h3>Looseness at the hand</h3>
@@ -111,37 +111,23 @@
           <dt><strong>Chose:</strong></dt> <dd>A 2-RRR spherical five-bar driven by two motors fixed in the forearm, with the hand hung on a universal joint whose axes meet at the wrist center.</dd>
           <dt><strong>Over:</strong></dt> <dd>A serial gimbal (motors ride on the moving stages), gear differentials, and the same linkage with all 90° links.</dd>
           <dt><strong>Why:</strong></dt> <dd>It delivers the sponsor's common center by construction rather than by tolerance, and it keeps both actuators off the moving hand.</dd>
+          <dt><strong>Prior work:</strong></dt> <dd>The basic layout is not new. <a href="https://www.fujipress.jp/?p=8947">Ueda et al. (2013)</a> built a heavy-duty wrist with a two-motor spherical linkage around a central U-joint. I sized the link arcs for this project's range.</dd>
         </dl>
       </section>
       <section class="decision">
         <h3><span class="num">2.</span> Link geometry chosen by transmission quality</h3>
         <dl class="dl">
           <dt><strong>Method:</strong></dt> <dd>I synthesized seven candidate geometries in Python and ranked them on minimum transmission index (how well input torque turns into output motion), Jacobian condition number, worst-case actuator torque and speed, travel, and clearance.</dd>
-          <dt><strong>Result:</strong></dt> <dd>55° cranks with 90° struts ranked best. The sponsor approved the geometry on Oct 27.</dd>
-          <dt><strong>Reference:</strong></dt> <dd>I compared it with a linkage that has all 90° links, which <a href="https://uspto.report/patent/grant/6355048">US patent 6,355,048</a> describes as giving the largest workspace. The patent doesn't fix the angle between the input shafts, so I modeled them 70° apart. Both scores below come from my own kinematics model, not from the patent.</dd>
+          <dt><strong>Result:</strong></dt> <dd>55° cranks with 90° struts. A 62° crank transfers motion slightly better, but its behavior varies more across the range and it needs about 30% more motor torque. 55° was the better balance. The sponsor approved it on Oct 27.</dd>
         </dl>
-        <figure class="fig">
-          <svg viewBox="0 0 760 200" role="img" aria-labelledby="geo-t geo-d" font-family="Inter, system-ui, sans-serif">
-            <title id="geo-t">Chosen geometry vs. a 90°/90° reference linkage</title>
-            <desc id="geo-d">Minimum transmission index: 0.79 for the chosen 55/90 geometry vs 0.54 for the 90/90 reference linkage (higher is better). Jacobian condition number: 1.43 vs 2.86 (lower is better).</desc>
-            <text x="0" y="18" font-size="13" font-weight="600" fill="#111827">Min. transmission index (higher is better)</text>
-            <text x="0" y="56" font-size="12" fill="#111827">55°/90° (chosen)</text>
-            <rect x="116" y="42" width="190" height="22" rx="3" fill="#1d4ed8"/><text x="312" y="58" font-size="12" font-weight="600" fill="#111827">0.79</text>
-            <text x="0" y="92" font-size="12" fill="#4b5563">90°/90° (reference)</text>
-            <rect x="116" y="78" width="130" height="22" rx="3" fill="#9ca3af"/><text x="252" y="94" font-size="12" fill="#4b5563">0.54</text>
-            <line x1="116" y1="34" x2="116" y2="108" stroke="#d1d5db"/>
-            <text x="116" y="124" font-size="11" fill="#6b7280" text-anchor="middle">0</text><text x="356" y="124" font-size="11" fill="#6b7280" text-anchor="end">1.0</text>
-
-            <text x="400" y="18" font-size="13" font-weight="600" fill="#111827">Jacobian condition number (lower is better)</text>
-            <text x="400" y="56" font-size="12" fill="#111827">55°/90° (chosen)</text>
-            <rect x="516" y="42" width="79" height="22" rx="3" fill="#1d4ed8"/><text x="601" y="58" font-size="12" font-weight="600" fill="#111827">1.43</text>
-            <text x="400" y="92" font-size="12" fill="#4b5563">90°/90° (reference)</text>
-            <rect x="516" y="78" width="158" height="22" rx="3" fill="#9ca3af"/><text x="680" y="94" font-size="12" fill="#4b5563">2.86</text>
-            <line x1="516" y1="34" x2="516" y2="108" stroke="#d1d5db"/>
-            <text x="516" y="124" font-size="11" fill="#6b7280" text-anchor="middle">1</text><text x="682" y="124" font-size="11" fill="#6b7280" text-anchor="end">3</text>
-            <text x="0" y="170" font-size="12" fill="#4b5563">Worst case over the full pitch ±60° × yaw ±30° range. Transmission index 0.79 corresponds to a transmission angle of at least 52°.</text>
-          </svg>
-        </figure>
+        <div class="wide-table"><table class="table compare">
+          <tr><th>Crank / strut arcs</th><th>Transmission index</th><th>Condition number</th><th>Motor torque</th></tr>
+          <tr><th>55° / 90° (chosen)</th><td>0.79</td><td><strong>1.43</strong></td><td><strong>1.01</strong></td></tr>
+          <tr><th>62° / 90°</th><td><strong>0.82</strong></td><td>1.88</td><td>1.33</td></tr>
+          <tr><th>90° / 90°</th><td>0.54</td><td>2.86</td><td>1.86</td></tr>
+        </table></div>
+        <p class="fine">Three of the options, each at its worst position in the ±60° / ±30° range. Transmission index: higher is better. Condition number: 1 means the linkage responds equally in every direction. Motor torque: per unit of torque at the hand. All values are from my kinematics model.</p>
+        <p class="fine">90° links are the choice <a href="https://uspto.report/patent/grant/6355048">US patent 6,355,048</a> describes for maximum workspace. The patent leaves the angle between the input shafts open; this row uses 70°. Moving the shafts closer raises the index, up to 0.74 at 30°, but the condition number climbs to 7.5.</p>
         <figure class="fig">
           <img src="../assets/wrist/transmission-map.png" alt="Map of transmission index over pitch plus or minus 60 degrees and yaw plus or minus 30 degrees. It is near 1 around zero yaw and falls to 0.79 at the yaw limits, and does not change with pitch." style="width:100%;border-radius:10px">
           <figcaption>Transmission index for the chosen geometry. It doesn't change with pitch, because both input shafts lie on the pitch axis; the worst case, 0.79, is at the yaw limits.</figcaption>
@@ -266,7 +252,7 @@
         <li><strong>Same rules for each design.</strong> Both were compared with the same motors, gear errors, bearing clearances and payload, over simulated builds with random tolerances.</li>
         <li><strong>Clearance.</strong> The CAD is stepped through the range to look for contact. That caught the strut wrist's hand flange touching a gear at ±30° yaw, which still has to be trimmed.</li>
       </ul>
-      <p><strong>Tools:</strong> Fusion 360 for CAD and FEA, and Python for kinematics, loads and tolerance simulation. I used Claude, an AI assistant, to help write and cross-check the analysis scripts.</p>
+      <p><strong>Tools:</strong> Fusion 360 for CAD and FEA, and Python for kinematics, loads and tolerance simulation. I used Claude, an AI assistant, to help search the literature and to write and cross-check the analysis scripts.</p>
 
       <h2>Timeline</h2>
       <ol class="timeline">
